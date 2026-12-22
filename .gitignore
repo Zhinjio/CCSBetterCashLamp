@@ -1,0 +1,6 @@
+Dist/
+cashphone.values.ini
+cashphone.applied.ini
+# Local working files
+CLAUDE.md
+Docs/Design.md

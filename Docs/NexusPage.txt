@@ -1,0 +1,43 @@
+Name: Better Cash Lamp
+Summary (Nexus short description, max 350 characters):
+Turns the Cash Lamp into a real work light. Brighter, longer reach, any color, optional shadows, and it keeps the on/off button. Tune it in config.lua or live from the phone with CashPhoneFramework (optional). UE4SS Lua mod.
+
+Description (BBCode):
+[size=5][b]Better Cash Lamp[/b][/size]
+
+The Cash Lamp is a handy desk-sized lamp, but its light only reaches about one meter. The big floor lamp has no real light at all, just a glow. This mod makes every Cash Lamp a proper, tunable light source.
+
+[b]Features[/b]
+[list]
+[*]Brighter light that reaches much further (default 40x brightness, 15 m reach)
+[*]Any light color (default warm white)
+[*]Optional shadows, so walls and objects block the light
+[*]Reflection setting to tame glare and lens flare right next to the lamp
+[*]The lamp's own on/off button and fade still work
+[*]Change settings live from the phone with [url=LINK]CashPhoneFramework[/url] (optional), or in config.lua
+[/list]
+
+[b]Requirements[/b]
+[list]
+[*]UE4SS (tested with v3.0.1)
+[*]Optional: CashPhoneFramework
+[/list]
+
+[b]Installation[/b]
+Install with Vortex, or extract into the game folder so that CashCleanerSimulator\Binaries\Win64\ue4ss\Mods\BetterCashLamp exists.
+
+[b]Settings[/b] (Mods\BetterCashLamp\Scripts\config.lua)
+[list]
+[*][b]brightness[/b]: multiple of vanilla (1 = vanilla, default 40)
+[*][b]reach[/b]: how far the light goes, in cm (vanilla 100, default 1500)
+[*][b]colorR / colorG / colorB[/b]: light color, 0-255 (default 255, 220, 180)
+[*][b]shadows[/b]: walls block light (default off; on costs some performance)
+[*][b]sourceRadius[/b]: size of the light source in cm (default 10)
+[*][b]reflections[/b]: 0 to 1, lower reduces glare near the lamp (default 1)
+[/list]
+
+[b]Compatibility[/b]
+Works alongside Lamp Control, which does not touch the Cash Lamp. Settings are applied while the game runs and nothing is written to your save, so uninstalling returns lamps to vanilla.
+
+[b]Uninstall[/b]
+Remove the mod in Vortex or delete the BetterCashLamp folder.
