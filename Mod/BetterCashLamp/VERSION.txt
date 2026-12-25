@@ -1,1 +1,1 @@
-Better Cash Lamp 0.2.0-test
+Better Cash Lamp 0.3.0-test

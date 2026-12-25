@@ -12,7 +12,8 @@ The Cash Lamp is a handy desk-sized lamp, but its light only reaches about one m
 [*]Brighter light that reaches much further (default 40x brightness, 15 m reach)
 [*]Any light color (default warm white)
 [*]Optional shadows, so walls and objects block the light
-[*]Reflection setting to tame glare and lens flare right next to the lamp
+[*]Even falloff, so the light reaches far without blinding you up close
+[*]Separate glow, source size and reflection settings to tame glare
 [*]The lamp's own on/off button and fade still work
 [*]Change settings live from the phone with [url=LINK]CashPhoneFramework[/url] (optional), or in config.lua
 [/list]
@@ -28,11 +29,15 @@ Install with Vortex, or extract into the game folder so that CashCleanerSimulato
 
 [b]Settings[/b] (Mods\BetterCashLamp\Scripts\config.lua)
 [list]
-[*][b]brightness[/b]: multiple of vanilla (1 = vanilla, default 40)
+[*][b]brightness[/b]: multiple of the vanilla light 3 m away (default 40)
+[*][b]evenFalloff[/b]: spread the light evenly instead of piling it up at the lamp (default on)
+[*][b]falloffCurve[/b]: 1 to 16, lower keeps the light strong further out (default 4)
+[*][b]glow[/b]: how brightly the cash itself glows (vanilla 1, default 0.5)
 [*][b]reach[/b]: how far the light goes, in cm (vanilla 100, default 1500)
 [*][b]colorR / colorG / colorB[/b]: light color, 0-255 (default 255, 220, 180)
 [*][b]shadows[/b]: walls block light (default off; on costs some performance)
 [*][b]sourceRadius[/b]: size of the light source in cm (default 10)
+[*][b]sourceLength[/b]: length of the light source in cm (default 20)
 [*][b]reflections[/b]: 0 to 1, lower reduces glare near the lamp (default 1)
 [/list]
 

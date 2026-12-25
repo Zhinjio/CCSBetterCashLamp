@@ -21,20 +21,24 @@ Edit `Mods/BetterCashLamp/Scripts/config.lua` and restart, or use the phone's Mo
 
 | Setting | Default | Vanilla | What it does |
 |---|---|---|---|
-| `brightness` | 40 | 1 | Multiple of the vanilla light (0.1 to 200). |
+| `brightness` | 40 | 1 | Multiple of the vanilla light 3 m away (0.1 to 200). |
+| `evenFalloff` | true | false | On: the light spreads evenly, so it reaches far without blinding you up close. Off: natural falloff. |
+| `falloffCurve` | 4 | | Shape of the even falloff (1 to 16). Lower keeps the light strong further out. |
+| `glow` | 0.5 | 1 | How brightly the floating cash glows (0.05 to 4). Does not change the light it gives. |
 | `reach` | 1500 | 100 | How far the light reaches, in cm (50 to 5000). It is a hard cutoff. |
 | `useCustomColor` | true | | Off keeps the vanilla pale green. |
 | `colorR`, `colorG`, `colorB` | 255, 220, 180 | 188, 255, 194 | Light color, 0-255 like a color picker. |
 | `shadows` | false | false | On: walls and objects block the light (costs frames). Off: light passes through walls. |
 | `sourceRadius` | 10 | 7.5 | Size of the glowing source in cm; bigger gives softer shadow edges. |
+| `sourceLength` | 20 | 10 | Length of the glowing source in cm; longer spreads out the bright glints. |
 | `reflections` | 1 | 1 | How strongly shiny surfaces near the lamp glint (0 to 1). Lower can tame glare and lens flare. |
 | `verbose` | true | | Extra lines in UE4SS.log. |
 
 ## How it works
 
 The Cash Lamp has one point light. Its own setup sets a "Light Intensity" value that its on/off fades
-use; the mod scales that value, so the fades keep working, and sets reach, color, shadows, source size
-and reflections on the light itself. It applies when a lamp appears in the world, when it is switched
+use; the mod changes that value and the cash's glow level, so the fades keep working, and sets falloff,
+reach, color, shadows, source size and reflections on the light itself. It applies when a lamp appears in the world, when it is switched
 on, and when phone settings change. Settings live only in the running game, so removing the mod
 returns lamps to vanilla.
 

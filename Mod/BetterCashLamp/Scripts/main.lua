@@ -5,9 +5,10 @@
 --   * It has one point light component, "Light": reach 100 cm, color 188/255/194, no shadows.
 --   * On setup it sets its variable "Light Intensity" = "Material Emissive Intensity" (0.25) x 1000.
 --   * Its on/off timelines set the light to (cash glow level) x "Light Intensity".
--- So brightness is changed through "Light Intensity" (the on/off fades keep working), and reach,
--- color, shadows, source size and reflections (specular scale) are set on the light component directly.
-local VERSION = "0.2.0-test"
+--   * "Cash glow level" is "Material Emissive Intensity" x the fade (0 to 1), so fully on = 0.25 x 250 = 62.5.
+-- So brightness is changed through "Light Intensity" and the glow through "Material Emissive
+-- Intensity" (the on/off fades keep working). Everything else is set on the light component directly.
+local VERSION = "0.3.0-test"
 local CLASS = "/Game/Core/Objects/BP_CashLamp.BP_CashLamp_C"
 
 local cfg = require("config")
@@ -62,10 +63,22 @@ local function settings()
         g = clamp(cfg.colorG, 0, 255, 220) / 255,
         b = clamp(cfg.colorB, 0, 255, 180) / 255,
         shadows = cfg.shadows == true,
+        even = cfg.evenFalloff ~= false,
+        falloff = clamp(cfg.falloffCurve, 1, 16, 4),
+        glow = clamp(cfg.glow, 0.05, 4, 0.5), -- never 0: the light level is a multiple of the glow
         source = clamp(cfg.sourceRadius, 0, 50, 10),
+        length = clamp(cfg.sourceLength, 0, 100, 20),
         reflections = clamp(cfg.reflections, 0, 1, 1),
     }
 end
+
+local VANILLA_GLOW = 0.25  -- "Material Emissive Intensity" in BP_CashLamp
+local VANILLA_LIGHT = 62.5 -- light intensity of a vanilla lamp that is fully on
+
+-- The engine reads intensity differently with inverse square falloff off: light at distance d (cm) is
+-- intensity x 16 / d^2 with it on, and intensity x (1 - (d / reach)^2) ^ curve with it off. This factor
+-- makes both give about the same light at 3 m, so the brightness setting means the same in both modes.
+local EVEN_SCALE = 16 / (300 * 300)
 
 local VANILLA_COLOR = { R = 188 / 255, G = 255 / 255, B = 194 / 255, A = 1 }
 
@@ -76,13 +89,19 @@ local function apply(lamp, why)
         local light = lamp.Light
         if not valid(light) then error("lamp has no Light component") end
 
-        -- Brightness: the lamp's own formula, scaled.
-        local emissive = tonumber(lamp["Material Emissive Intensity"]) or 0.25
-        local base = emissive * 1000
-        lamp["Light Intensity"] = base * s.brightness
+        light:SetUseInverseSquaredFalloff(not s.even)
+        light:SetLightFalloffExponent(s.falloff) -- only used while even falloff is on
+
+        -- The lamp sets its light to (glow level) x "Light Intensity", so the glow is divided out
+        -- here: changing the glow does not change how much light the lamp gives.
+        local full = VANILLA_LIGHT * s.brightness * (s.even and EVEN_SCALE or 1)
+        local glow = VANILLA_GLOW * s.glow
+        lamp["Material Emissive Intensity"] = glow
+        lamp["Light Intensity"] = full / glow
 
         light:SetAttenuationRadius(s.reach)
         light:SetSourceRadius(s.source)
+        light:SetSourceLength(s.length)
         light:SetCastShadows(s.shadows)
         if not pcall(function() light:SetSpecularScale(s.reflections) end) then
             light.SpecularScale = s.reflections -- fallback if the setter is missing
@@ -93,28 +112,28 @@ local function apply(lamp, why)
             light:SetLightColor(VANILLA_COLOR, true)
         end
 
-        -- A lamp that is already on keeps its old intensity until the next fade, so set it now
-        -- the way the lamp's own timeline does: cash glow level x Light Intensity.
+        -- A lamp that is already on keeps its old light and glow until the next fade, so set them
+        -- now. While it is still fading in, its own timeline does this from the values above.
         if lamp.ON == true then
-            local dm = lamp.Cash_DM
-            local glow = emissive
-            if valid(dm) then
-                local okG, g = pcall(function() return dm:K2_GetScalarParameterValue(FName("Emissive")) end)
-                if okG and tonumber(g) then glow = tonumber(g) end
+            local okF, fading = pcall(function() return lamp["Turn the ligh ON"]:IsPlaying() end)
+            if not (okF and fading == true) then
+                local dm = lamp.Cash_DM
+                if valid(dm) then dm:SetScalarParameterValue(FName("Emissive"), glow) end
+                light:SetIntensity(full)
             end
-            light:SetIntensity(glow * base * s.brightness)
         end
     end)
-    if ok and cfg.verbose then
+    if not ok then
+        log("could not apply to a Cash Lamp (" .. why .. "): " .. tostring(err))
+    elseif cfg.verbose then
         local okN, name = pcall(function() return lamp:GetFullName():match("([^%.:]+)$") end)
         local color = "vanilla"
         if s.custom then
             color = math.floor(s.r * 255 + 0.5) .. "," .. math.floor(s.g * 255 + 0.5) .. "," .. math.floor(s.b * 255 + 0.5)
         end
-        log(string.format("%s: brightness x%.2f, reach %.0f cm, shadows %s, color %s, reflections %.2f (%s)",
-            okN and name or "lamp", s.brightness, s.reach, tostring(s.shadows), color, s.reflections, why))
-    else
-        log("could not apply to a Cash Lamp (" .. why .. "): " .. tostring(err))
+        log(string.format("%s: brightness x%.2f, reach %.0f cm, shadows %s, color %s, falloff %s, glow x%.2f, source %.1f x %.1f cm, reflections %.2f (%s)",
+            okN and name or "lamp", s.brightness, s.reach, tostring(s.shadows), color,
+            s.even and string.format("even (curve %.1f)", s.falloff) or "natural", s.glow, s.source, s.length, s.reflections, why))
     end
     return ok
 end
